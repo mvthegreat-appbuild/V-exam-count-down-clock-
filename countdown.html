@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Countdown – 16 Feb 2027, 8 PM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"Poppins","Segoe UI",system-ui,sans-serif;
+  color:#fff;text-align:center;
+  background:radial-gradient(circle at 50% 30%,#4b125c 0%,#340842 55%,#21032b 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+  overflow-x:hidden;user-select:none;-webkit-user-select:none;
+}
+.badge{
+  padding:8px 18px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:#fde08d;background:rgba(255,255,255,.1);
+  border:1px solid rgba(253,224,141,.3);margin-bottom:22px;
+}
+h1{
+  color:#fae39c;font-size:clamp(18px,5.6vw,30px);font-weight:800;letter-spacing:.06em;
+  line-height:1.5;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.4);
+}
+.sub{margin-top:10px;font-size:13px;color:rgba(221,200,240,.85)}
+.grid{
+  width:100%;max-width:440px;margin:30px auto 0;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+}
+.card{
+  aspect-ratio:1/1.05;border-radius:22px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,rgba(84,30,102,.55),rgba(56,14,70,.75));
+  border:2px solid rgba(168,128,78,.65);
+  box-shadow:0 10px 24px -6px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,224,141,.15);
+}
+.num{
+  font-family:"Outfit","Segoe UI",system-ui,sans-serif;font-weight:900;
+  font-size:clamp(34px,11vw,56px);line-height:1;color:#ffd100;
+  text-shadow:0 4px 18px rgba(255,209,0,.32);font-variant-numeric:tabular-nums;
+}
+.lbl{margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.95)}
+.secs{grid-column:2}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{50%{transform:scale(1.1)}}
+.hourglass{display:inline-block;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.quote{
+  margin-top:30px;max-width:440px;width:100%;padding:14px 18px;border-radius:16px;
+  background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);
+  font-size:13px;font-style:italic;color:rgba(253,230,138,.9);transition:opacity .15s;
+}
+.foot{margin-top:14px;font-size:12px;color:rgba(200,170,230,.8)}
+button{background:none;border:0;color:#fcd34d;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;margin-top:8px;padding:6px}
+#done{display:none;margin-top:30px;max-width:440px;width:100%;padding:28px 20px}
+#done .card-inner{font-size:40px;margin-bottom:10px}
+#done h2{color:#fae39c;text-transform:uppercase;letter-spacing:.06em;font-size:22px}
+#done p{margin-top:8px;font-size:14px;color:#ede3f7}
+</style>
+</head>
+<body>
+
+<div class="badge">Mission Excellence • Vishva</div>
+
+<h1><span class="hourglass">⏳</span> Countdown to<br>16 Feb 2027, 8 PM <span class="hourglass">⏳</span></h1>
+<p class="sub">Every second counts. Stay focused, stay confident!</p>
+
+<section class="grid" id="clock">
+  <div class="card"><span class="num" id="d">00</span><span class="lbl">Days</span></div>
+  <div class="card"><span class="num" id="h">00</span><span class="lbl">Hours</span></div>
+  <div class="card"><span class="num" id="m">00</span><span class="lbl">Mins</span></div>
+  <div class="card secs"><span class="num" id="s">00</span><span class="lbl">Secs</span></div>
+</section>
+
+<div class="card" id="done">
+  <div class="card-inner">🎓✨🏆</div>
+  <h2>Time's Up – All The Best!</h2>
+  <p>The moment has arrived. Give it your very best!</p>
+</div>
+
+<div class="quote" id="q">“Success is the sum of small efforts, repeated day in and day out.”</div>
+<p class="foot">🎯 Target: 16 February 2027, 8:00 PM IST</p>
+<button onclick="nextQuote()">New Quote ✨</button>
+
+<script>
+// 16 Feb 2027, 8:00 PM India time (IST = UTC+05:30)
+var target = new Date("2027-02-16T20:00:00+05:30").getTime();
+var $ = function(id){return document.getElementById(id)};
+var pad = function(n){return n < 10 ? "0" + n : "" + n};
+var last = -1;
+
+function tick(){
+  var diff = target - Date.now();
+  if (diff <= 0){
+    ["d","h","m","s"].forEach(function(i){$(i).textContent = "00"});
+    $("clock").style.display = "none";
+    $("done").style.display = "flex";
+    $("done").style.flexDirection = "column";
+    $("done").style.alignItems = "center";
+    return;
+  }
+  var d = Math.floor(diff / 864e5),
+      h = Math.floor(diff % 864e5 / 36e5),
+      m = Math.floor(diff % 36e5 / 6e4),
+      s = Math.floor(diff % 6e4 / 1e3);
+  $("d").textContent = pad(d);
+  $("h").textContent = pad(h);
+  $("m").textContent = pad(m);
+  $("s").textContent = pad(s);
+  if (s !== last){
+    last = s;
+    var el = $("s");
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  }
+}
+tick();
+setInterval(tick, 250);
+
+var quotes = [
+  "“Success is the sum of small efforts, repeated day in and day out.”",
+  "“Believe in yourself, Vishva! Every chapter mastered brings you closer to your goal.”",
+  "“Discipline is the bridge between goals and accomplishment.”",
+  "“Don’t watch the clock; do what it does. Keep going!”",
+  "“Hard work beats talent when talent doesn’t work hard. You’ve got this!”",
+  "“Dream big, work hard, stay focused.”"
+];
+var qi = 0;
+function nextQuote(){
+  qi = (qi + 1) % quotes.length;
+  var q = $("q");
+  q.style.opacity = 0;
+  setTimeout(function(){ q.textContent = quotes[qi]; q.style.opacity = 1; }, 150);
+}
+</script>
+</body>
+</html>
